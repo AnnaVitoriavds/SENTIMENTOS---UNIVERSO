@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universo de Emoções da Vivi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color-start: #fdfaf3; --bg-color-end: #f8f2e4;
+      --container-bg: rgba(255, 255, 255, 0.9);
+      --text-color: #2c2c2c; --accent-color: #ffcc00;
+      --shadow-color: rgba(0, 0, 0, 0.08); --input-bg: #f3f3f3;
+    }
+    body.noite {
+      --bg-color-start: #0d1b2a; --bg-color-end: #142841;
+      --container-bg: rgba(27, 38, 59, 0.9);
+      --text-color: #f0f0f0; --shadow-color: rgba(0, 0, 0, 0.4); --input-bg: #415a77;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, var(--bg-color-start), var(--bg-color-end));
+      color: var(--text-color);
+      transition: background 0.6s ease, color 0.6s ease;
+      background-attachment: fixed;
+    }
+    .hidden { display: none !important; }
+    #login-page { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; animation: fadeIn 1s ease; }
+    #login-page h1 { font-size: 2.5em; text-align: center; margin-bottom: 20px; color: var(--accent-color); }
+    #nome-input { font-family: 'Poppins', sans-serif; font-size: 1.2em; padding: 15px; border-radius: 12px; border: 2px solid transparent; margin-bottom: 20px; width: 100%; max-width: 400px; text-align: center; background-color: var(--input-bg); transition: all 0.3s ease; }
+    #nome-input:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 15px var(--accent-color); }
+    #login-button { padding: 15px 30px; font-size: 1.2em; font-weight: 600; border-radius: 12px; border: none; cursor: pointer; background-color: var(--accent-color); color: #000; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    #login-button:hover { transform: scale(1.05); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    #main-app-page { padding: 30px; width: 100%; max-width: 1200px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 15px; }
+    #welcome-message { font-size: 1.8em; font-weight: 400; }
+    #welcome-message span { font-weight: 700; color: var(--accent-color); }
+    .header-botoes { display: flex; gap: 15px; align-items: center; }
+    #theme-toggle, #logout-btn { font-size: 1.8em; background: none; border: none; cursor: pointer; padding: 10px; border-radius: 50%; transition: background-color 0.3s ease; }
+    #logout-btn { font-size: 1.3em; }
+    #theme-toggle:hover, #logout-btn:hover { background-color: rgba(128, 128, 128, 0.2); }
+    .main-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; width: 100%; }
+    .card { background-color: var(--container-bg); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px var(--shadow-color); transition: background-color 0.6s ease, box-shadow 0.6s ease, transform 0.3s ease; display: flex; flex-direction: column; align-items: center; text-align: center; backdrop-filter: blur(5px); }
+    .card:hover { transform: translateY(-5px); }
+    .card h2 { font-size: 1.5em; margin-bottom: 20px; color: var(--accent-color); }
+    .full-width { grid-column: 1 / -1; }
+    #frase-diaria-texto { font-size: 1.2em; font-style: italic; min-height: 80px; }
+    #data-atual { margin-top: 15px; font-weight: 600; opacity: 0.8; }
+    #frase { margin-top: 20px; font-style: normal; font-size: 1.3em; min-height: 80px; }
+    #notepad { width: 100%; flex-grow: 1; min-height: 200px; background-color: var(--input-bg); border: 2px solid transparent; border-radius: 12px; padding: 15px; font-family: 'Poppins', sans-serif; font-size: 1em; color: var(--text-color); resize: vertical; transition: all 0.3s ease; }
+    #notepad:focus { outline: none; border-color: var(--accent-color); }
+    #chat-historico { width: 100%; height: 250px; background-color: var(--input-bg); border-radius: 12px; padding: 15px; overflow-y: auto; margin-bottom: 15px; text-align: left; display: flex; flex-direction: column; }
+    .chat-mensagem { padding: 8px 12px; border-radius: 18px; margin-bottom: 8px; max-width: 80%; line-height: 1.4; }
+    .user-msg { background-color: var(--accent-color); color: #000; align-self: flex-end; }
+    .bot-msg { background-color: #e0e0e0; color: #000; align-self: flex-start; }
+    body.noite .bot-msg { background-color: #4a4a4a; color: #f0f0f0; }
+    #chat-input-area { display: flex; width: 100%; gap: 10px; }
+    #chat-input { flex-grow: 1; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-family: 'Poppins'; }
+    .btn { padding: 10px 20px; font-size: 1em; font-family: 'Poppins', sans-serif; font-weight: 600; border-radius: 12px; border: none; cursor: pointer; background-color: var(--accent-color); color: #000; transition: all 0.3s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn.rec[disabled] { background-color: #ccc; cursor: not-allowed; }
+    .btn.rec.recording { background-color: #ef5350; color: white; }
+    #gravacoes-lista { list-style: none; padding: 0; width: 100%; text-align: left; max-height: 180px; overflow-y: auto; }
+    #gravacoes-lista li { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-bottom: 1px solid var(--input-bg); }
+    #gravacoes-lista audio { height: 40px; }
+    .fade-in { animation: fadeIn 0.8s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 768px) { #main-app-page { padding: 20px; } #welcome-message { font-size: 1.4em; } }
+  </style>
+</head>
+<body>
+
+  <div id="login-page">
+    <h1>Vamos embarcar no Universo de Emoções da Vivi?</h1>
+    <p style="margin-bottom: 20px; font-size: 1.2em;">Diga seu nome, por gentileza:</p>
+    <input type="text" id="nome-input" placeholder="Seu nome aqui..." autocomplete="name">
+    <button id="login-button">Entrar ✨</button>
+  </div>
+
+  <main id="main-app-page" class="hidden">
+    <header>
+      <h1 id="welcome-message">Olá, <span></span>!</h1>
+      <div class="header-botoes">
+        <button id="logout-btn" title="Trocar Usuário">🚪 Sair</button>
+        <button id="theme-toggle" title="Alternar Tema"></button>
+      </div>
+    </header>
+    <div class="main-grid">
+      <div class="card">
+        <h2>Frase do Dia 🗓️</h2>
+        <p id="frase-diaria-texto"></p>
+        <p id="data-atual"></p>
+      </div>
+      <div class="card">
+        <h2>Bloco de Notas 📝</h2>
+        <textarea id="notepad" placeholder="Suas ideias, pensamentos e anotações..."></textarea>
+        <button id="save-note-btn" class="btn" style="margin-top: 15px;">Salvar Anotação</button>
+      </div>
+      <div class="card full-width">
+        <h2>Diário de Voz 🎙️</h2>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+          <button id="record-btn" class="btn rec">Gravar</button>
+          <button id="stop-btn" class="btn rec" disabled>Parar</button>
+        </div>
+        <p id="recording-status" style="min-height: 20px;"></p>
+        <ul id="gravacoes-lista"></ul>
+      </div>
+      <div class="card full-width">
+        <h2>Fale com o Assistente Vivi 🤖</h2>
+        <div id="chat-historico"></div>
+        <div id="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Digite 'olá' para começar...">
+            <button id="chat-send-btn" class="btn">Enviar</button>
+        </div>
+      </div>
+      <div class="card full-width">
+        <h2>Universo de Emoções</h2>
+        <select id="emocao" onchange="mudarEmocao()" class="btn" style="margin-bottom: 10px; width: 100%;">
+          <option value="">Selecione uma emoção ou tema</option>
+          <option value="alegria">Alegria 😊</option> <option value="raiva">Raiva 😡</option> <option value="nostalgia">Nostalgia 🕰️</option> <option value="calma">Calma 🌿</option> <option value="surpresa">Surpresa 😲</option> <option value="piadas">Piadas 🤣</option>
+        </select>
+        <button onclick="mostrarFrase()" class="btn" style="width: 100%;">Próxima ↪️</button>
+        <div id="frase"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const frases = {
+      alegria: ["A felicidade não é um destino, é uma jornada.", "Sorria! A vida retribui.", "Encontre alegria nas pequenas coisas."],
+      raiva: ["Respire fundo. Isso também vai passar.", "Não tome decisões permanentes com base em emoções temporárias.", "Use a energia da raiva para construir, não para destruir."],
+      nostalgia: ["O cheiro de chuva na terra, a memória da infância.", "Recordar é viver duas vezes.", "Algumas músicas têm o poder de nos transportar no tempo."],
+      calma: ["Respire. A paz vem de dentro.", "A natureza não tem pressa, e tudo se realiza.", "Em águas calmas, a alma encontra seu reflexo."],
+      surpresa: ["A vida é cheia de surpresas. Espere o inesperado.", "O melhor da vida acontece quando você não está planejando.", "Deixe a vida te surpreender."],
+      piadas: ["O que o pato falou para a pata? Vem quá!", "Por que a velhinha não usa relógio? Porque ela é sem hora.", "Você conhece a piada do pônei? Pô nei eu..."]
+    };
+    const temas = { alegria: "#ffd54f", raiva: "#ef5350", nostalgia: "#64b5f6", calma: "#81c784", surpresa: "#ab47bc", piadas: "#f07167"};
+    
+    // ===================================================================================
+    // === BASE DE CONHECIMENTO DO CHAT (ALIMENTADA COM SUAS IDEIAS!) ===
+    // ===================================================================================
+    const botKnowledgeBase = [
+      { keywords: ['olá', 'oi', 'e aí', 'bom dia', 'boa tarde', 'boa noite'], responses: ['Olá! Sou seu Amigo Virtual! Estou aqui para conversar com você.', 'Oi! Tudo bem? Sobre qual sentimento gostaria de conversar?', 'Olá! Pronto para explorar o universo das emoções?'] },
+      { keywords: ['qual é o seu nome', 'seu nome é'], responses: ['Pode me chamar de Amigo Virtual! Estou aqui para conversar com você.'] },
+      { keywords: ['o que você faz'], responses: ['Eu respondo perguntas, ensino coisas, faço piadas, te escuto e até ajudo a organizar suas ideias.'] },
+      { keywords: ['você tem sentimentos'], responses: ['Eu não sinto como os humanos, mas posso entender o que você sente e conversar sobre isso.'] },
+      { keywords: ['curiosidade'], responses: ['Sabia que os polvos têm três corações e o sangue azul? 🐙💙', 'Sabia que o mel nunca estraga? Arqueólogos encontraram potes de mel em tumbas egípcias com mais de 3.000 anos e ainda estavam perfeitamente comestíveis!'] },
+      { keywords: ['triste'], responses: ['Sinto muito por você estar passando por isso 💙. Quer me contar o que aconteceu?', 'É normal se sentir assim. Lembre-se que nenhum sentimento dura para sempre. Estou aqui para te ouvir.', 'Validar sua tristeza é o primeiro passo. Seus sentimentos são importantes.'] },
+      { keywords: ['feliz', 'alegre', 'contente'], responses: ['Que notícia incrível! 🎉 Me conta, o que te deixou feliz assim?', 'Que maravilha! A felicidade é contagiante. Vamos celebrar esse momento!'] },
+      { keywords: ['ansiedade', 'ansioso'], responses: ['Ansiedade é difícil mesmo. Respira fundo comigo: inspira… expira… Quer conversar sobre o que está te deixando assim?', 'Vamos focar no agora, por um instante. Olhe ao seu redor e me diga 3 coisas que você consegue ver. Isso ajuda a acalmar a mente.'] },
+      { keywords: ['motivação', 'motivar', 'desanimado'], responses: ['Você é mais forte do que imagina! Cada passo que você dá, por menor que seja, já é uma vitória. 💪✨', 'Lembre-se de tudo que você já superou. Você já venceu 100% dos seus piores dias. Continue em frente!'] },
+      { keywords: ['ninguém me entende'], responses: ['Eu entendo como isso pode ser doloroso. Mas olha, você não está sozinho(a). Eu estou aqui para ouvir você.', 'Às vezes, sentir-se incompreendido é solitário. Saiba que este é um espaço seguro para você se expressar.'] },
+      { keywords: ['organizar meus estudos', 'ajuda pra estudar'], responses: ['Claro! Que tal a gente criar um cronograma simples? Me diz quantas horas por dia você tem livre.', 'Uma dica de estudo é a técnica Pomodoro: 25 minutos de foco total e 5 minutos de descanso. Ajuda muito a manter a concentração!'] },
+      { keywords: ['frase de amor', 'escreve algo de amor'], responses: ['“O amor é a ponte invisível que conecta corações, mesmo quando estão distantes.” 💖'] },
+      { keywords: ['me sentir melhor', 'dica para me animar'], responses: ['Aqui vai uma pequena lista de autocuidado: 1. Beba um copo d\'água. 2. Coloque sua música favorita. 3. Escreva algo bom que aconteceu hoje. 4. Respire fundo 3 vezes. 5. Se der, dê uma volta ao ar livre.'] },
+      { keywords: ['escutar sem responder', 'só me ouve'], responses: ['Claro! Fique à vontade para desabafar, eu vou apenas escutar. Quando quiser que eu responda, só me avisa.'] },
+      { keywords: ['lidar com a raiva', 'como controlar a raiva'], responses: ['A raiva é natural, mas pode ser transformada. Tente respirar fundo, escrever o que sente e depois rasgar o papel, ou até mesmo caminhar para descarregar a energia.'] },
+      { keywords: ['piada', 'rir', 'engraçado'], responses: frases.piadas.map(p => `Claro! Hora de rir um pouco: ${p}`) },
+      { keywords: ['obrigado', 'valeu', 'agradecido'], responses: ['De nada! Se precisar, é só chamar.', 'Disponha! Fico feliz em ajudar.'] },
+      { keywords: ['tchau', 'até mais', 'fui'], responses: ['Até a próxima!', 'Tchau, tchau! Volte sempre que precisar.'] },
+      { keywords: [], responses: ["Boa pergunta! Sobre isso, eu ainda não sei a resposta, mas estou sempre aprendendo. Que tal tentarmos outro assunto?", "Hmm, não tenho uma resposta para isso. Mas posso te contar uma curiosidade ou uma piada, que tal?", "Não entendi muito bem. Você pode tentar perguntar de outra forma?"] }
+    ];
+
+    // --- LÓGICA DO DIÁRIO DE VOZ (AVANÇADO) ---
+    let mediaRecorder;
+    let audioChunks = [];
+    let db;
+
+    function setupDatabase() {
+      const request = indexedDB.open("ViviVoiceDB", 1);
+      request.onerror = (event) => console.error("Erro no IndexedDB:", event);
+      request.onupgradeneeded = (event) => {
+        db = event.target.result;
+        db.createObjectStore("recordings", { keyPath: "id", autoIncrement: true });
+      };
+      request.onsuccess = (event) => {
+        db = event.target.result;
+        loadRecordings();
+      };
+    }
+
+    function saveRecording(audioBlob) {
+      if (!db) return;
+      const transaction = db.transaction(["recordings"], "readwrite");
+      const store = transaction.objectStore("recordings");
+      const recording = {
+        audio: audioBlob,
+        date: new Date().toISOString()
+      };
+      store.add(recording);
+      transaction.oncomplete = () => {
+        console.log("Gravação salva!");
+        loadRecordings(); // Recarrega a lista
+      };
+    }
+
+    function loadRecordings() {
+      if (!db) return;
+      const transaction = db.transaction(["recordings"], "readonly");
+      const store = transaction.objectStore("recordings");
+      const getAllRequest = store.getAll();
+      getAllRequest.onsuccess = () => {
+        const gravacoesLista = document.getElementById('gravacoes-lista');
+        gravacoesLista.innerHTML = '';
+        getAllRequest.result.forEach(rec => {
+          const url = URL.createObjectURL(rec.audio);
+          const li = document.createElement('li');
+          const audio = document.createElement('audio');
+          audio.controls = true;
+          audio.src = url;
+          const dateSpan = document.createElement('span');
+          dateSpan.textContent = new Date(rec.date).toLocaleString('pt-BR');
+          li.appendChild(dateSpan);
+          li.appendChild(audio);
+          gravacoesLista.prepend(li);
+        });
+      };
+    }
+
+    // --- ELEMENTOS E FUNÇÕES PADRÃO ---
+    const elementos = {
+        loginPage: document.getElementById('login-page'), mainAppPage: document.getElementById('main-app-page'),
+        loginButton: document.getElementById('login-button'), nomeInput: document.getElementById('nome-input'),
+        welcomeMessage: document.querySelector('#welcome-message span'), themeToggleButton: document.getElementById('theme-toggle'),
+        logoutBtn: document.getElementById('logout-btn'),
+        notepad: document.getElementById('notepad'), saveNoteBtn: document.getElementById('save-note-btn'),
+        fraseDiv: document.getElementById("frase"), fraseDiariaTextoDiv: document.getElementById("frase-diaria-texto"),
+        dataAtualDiv: document.getElementById("data-atual"), chatHistorico: document.getElementById('chat-historico'),
+        chatInput: document.getElementById('chat-input'), chatSendBtn: document.getElementById('chat-send-btn'),
+        emocaoSelect: document.getElementById('emocao'), recordBtn: document.getElementById('record-btn'),
+        stopBtn: document.getElementById('stop-btn'), recordingStatus: document.getElementById('recording-status')
+    };
+    let frasesAtuais = [], indiceFrase = 0;
+
+    function iniciarApp(nome) { /* ... */ } // Funções restantes
+    
+    // --- Lógica Principal e Event Listeners ---
+    window.addEventListener('DOMContentLoaded', () => {
+      setupDatabase();
+      const savedTheme = localStorage.getItem('vivi-theme') || 'claro';
+      document.body.classList.toggle('noite', savedTheme === 'noite');
+      elementos.themeToggleButton.textContent = savedTheme === 'noite' ? '☀️' : '🌙';
+      const savedName = localStorage.getItem('vivi-userName');
+      if (savedName) iniciarApp(savedName); else elementos.loginPage.classList.remove('hidden');
+    });
+
+    function iniciarApp(nome) {
+        elementos.loginPage.classList.add('hidden');
+        elementos.mainAppPage.classList.remove('hidden');
+        elementos.mainAppPage.classList.add('fade-in');
+        elementos.welcomeMessage.textContent = nome;
+        elementos.notepad.value = localStorage.getItem('vivi-notepadContent') || '';
+        gerarFraseDoDia();
+        loadRecordings();
+    }
+    
+    elementos.logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('vivi-userName');
+        location.reload();
+    });
+
+    elementos.recordBtn.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = event => audioChunks.push(event.data);
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+          saveRecording(audioBlob);
+          audioChunks = [];
+        };
+        mediaRecorder.start();
+        elementos.recordBtn.disabled = true;
+        elementos.recordBtn.classList.add('recording');
+        elementos.stopBtn.disabled = false;
+        elementos.recordingStatus.textContent = "Gravando... 🔴";
+      } catch (err) {
+        console.error("Erro ao acessar microfone:", err);
+        alert("Não foi possível acessar o microfone. Verifique as permissões do navegador.");
+      }
+    });
+
+    elementos.stopBtn.addEventListener('click', () => {
+      mediaRecorder.stop();
+      elementos.recordBtn.disabled = false;
+      elementos.recordBtn.classList.remove('recording');
+      elementos.stopBtn.disabled = true;
+      elementos.recordingStatus.textContent = "Gravação salva!";
+      setTimeout(() => elementos.recordingStatus.textContent = "", 3000);
+    });
+
+    elementos.loginButton.addEventListener('click', () => { const nome = elementos.nomeInput.value.trim(); if (nome) { localStorage.setItem('vivi-userName', nome); iniciarApp(nome); } else { alert('Por favor, digite seu nome.'); }});
+    elementos.nomeInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') elementos.loginButton.click(); });
+    elementos.themeToggleButton.addEventListener('click', () => { const isNoite = document.body.classList.toggle('noite'); localStorage.setItem('vivi-theme', isNoite ? 'noite' : 'claro'); elementos.themeToggleButton.textContent = isNoite ? '☀️' : '🌙'; });
+    elementos.saveNoteBtn.addEventListener('click', () => { localStorage.setItem('vivi-notepadContent', elementos.notepad.value); elementos.saveNoteBtn.textContent = 'Salvo! 👍'; setTimeout(() => { elementos.saveNoteBtn.textContent = 'Salvar Anotação'; }, 2000); });
+    function gerarFraseDoDia() { const todasAsFrases = [].concat(...Object.values(frases).slice(0, 5)); const hoje = new Date(); const diaDoAno = Math.floor((hoje - new Date(hoje.getFullYear(), 0, 0)) / 86400000); const indiceDiario = diaDoAno % todasAsFrases.length; elementos.fraseDiariaTextoDiv.textContent = `"${todasAsFrases[indiceDiario]}"`; elementos.dataAtualDiv.textContent = hoje.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); }
+    function mudarEmocao() { const emocao = elementos.emocaoSelect.value; if (!emocao) { elementos.fraseDiv.textContent = ''; return; }; frasesAtuais = frases[emocao]; indiceFrase = 0; exibirFraseComAnimacao(frasesAtuais[indiceFrase]); document.documentElement.style.setProperty("--accent-color", temas[emocao]); }
+    function mostrarFrase() { if (frasesAtuais.length === 0) return; indiceFrase = (indiceFrase + 1) % frasesAtuais.length; exibirFraseComAnimacao(frasesAtuais[indiceFrase]); }
+    function exibirFraseComAnimacao(texto) { elementos.fraseDiv.classList.remove("fade-in"); void elementos.fraseDiv.offsetWidth; elementos.fraseDiv.textContent = texto; elementos.fraseDiv.classList.add("fade-in"); }
+    elementos.chatSendBtn.addEventListener('click', enviarMensagemChat);
+    elementos.chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') enviarMensagemChat(); });
+    function enviarMensagemChat() { const userInput = elementos.chatInput.value.trim(); if (userInput === '') return; adicionarMensagem(userInput, 'user'); elementos.chatInput.value = ''; setTimeout(() => { const botResponse = getBotResponse(userInput); adicionarMensagem(botResponse, 'bot'); }, 800); }
+    function adicionarMensagem(texto, tipo) { const divMensagem = document.createElement('div'); divMensagem.classList.add('chat-mensagem', `${tipo}-msg`); divMensagem.textContent = texto; elementos.chatHistorico.appendChild(divMensagem); elementos.chatHistorico.scrollTop = elementos.chatHistorico.scrollHeight; }
+    function getBotResponse(userInput) { const input = userInput.toLowerCase(); for (const category of botKnowledgeBase) { if (category.keywords.length === 0) continue; const match = category.keywords.some(keyword => input.includes(keyword)); if (match) { const randomIndex = Math.floor(Math.random() * category.responses.length); return category.responses[randomIndex]; } } const fallbackCategory = botKnowledgeBase[botKnowledgeBase.length - 1]; const randomIndex = Math.floor(Math.random() * fallbackCategory.responses.length); return fallbackCategory.responses[randomIndex]; }
+  </script>
+</body>
+</html>
